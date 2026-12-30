@@ -317,10 +317,58 @@ main.bare{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 .rot-kb button.send{flex:1.85;background:#9146d6;color:#fff;font-size:12px;font-weight:600}
 .rot-kb button.send:disabled{opacity:.42}
 @media (prefers-reduced-motion:reduce){.guide-layer,.bot,.bot .body,.bot .pop,.bot::before,.fx,.guide,.rot-kb{animation:none!important;transition:none!important}}
+.splash{position:fixed;inset:0;z-index:9999;background:#06040a;display:grid;place-items:center;overflow:hidden;opacity:1;transition:opacity .65s ease,transform .65s ease;cursor:pointer;user-select:none;-webkit-user-select:none}
+.splash.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+.splash-bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(28px) brightness(.42) saturate(1.25);pointer-events:none}
+.splash-stage{position:relative;width:100%;max-width:520px;height:100%;overflow:hidden;box-shadow:0 0 90px #000}
+.splash-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 68%;transform-origin:center 68%;animation:spZoom 3.6s ease-out forwards}
+@keyframes spZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.splash-shade{position:absolute;inset:0;background:radial-gradient(ellipse 85% 32% at 50% 35%,rgba(6,4,10,.72),transparent 78%),linear-gradient(180deg,rgba(6,4,10,.55) 0%,rgba(6,4,10,.1) 42%,rgba(6,4,10,.1) 82%,rgba(6,4,10,.65) 100%);pointer-events:none}
+.splash-title{position:absolute;left:0;right:0;top:35%;transform:translateY(-50%);padding:0 18px;text-align:center;z-index:2;pointer-events:none}
+.splash-word{display:inline-flex;align-items:center;justify-content:center;flex-wrap:nowrap;white-space:nowrap;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(22px,6.8vw,34px);font-weight:900;letter-spacing:.08em;line-height:1.15;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.95),0 0 26px rgba(255,40,40,.45),0 0 12px rgba(255,180,70,.3)}
+.splash-word .tv{color:#ff2a2a;text-shadow:0 0 14px rgba(255,35,35,.9),0 0 32px rgba(255,20,20,.6),0 4px 18px rgba(0,0,0,.95)}
+.splash-cur{display:inline-block;width:3px;height:1.05em;margin-left:3px;background:#ff3b3b;box-shadow:0 0 12px #ff2a2a,0 0 4px #ffb347;border-radius:2px;animation:spBlink .7s steps(1) infinite;vertical-align:middle}
+@keyframes spBlink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.splash-img,.splash-cur{animation:none!important}.splash{transition:opacity .25s ease}}
 *{-webkit-tap-highlight-color:transparent}a,button,label,[role=slider],.touch,.drag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}:focus:not(:focus-visible){outline:none}
 </style>
 </head>
 <body>
+<div id="splash" class="splash" role="presentation" aria-label="KAMBO BRAND TV">
+  <img class="splash-bg" src="/src/assets/images/kambo_splash_b_1798667325894.jpg" alt="" referrerpolicy="no-referrer" />
+  <div class="splash-stage">
+    <img class="splash-img" src="/src/assets/images/kambo_splash_b_1798667325894.jpg" alt="KAMBO BRAND TV" referrerpolicy="no-referrer" />
+    <div class="splash-shade"></div>
+    <div class="splash-title"><span class="splash-word"><span id="spText"></span><span id="spCur" class="splash-cur" aria-hidden="true"></span></span></div>
+  </div>
+</div>
+<script>
+(function(){
+  var el=document.getElementById("splash"),out=document.getElementById("spText"),cur=document.getElementById("spCur");
+  if(!el||!out)return;
+  var full="KAMBO BRAND TV",splitAt=12,i=0,done=false,t1,t2,iv;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function render(n){
+    var a=full.slice(0,Math.min(n,splitAt)),b=n>splitAt?full.slice(splitAt,n):"";
+    out.textContent=a;
+    if(b){var s=document.createElement("span");s.className="tv";s.textContent=b;out.appendChild(s)}
+  }
+  function close(){
+    if(done)return;done=true;
+    clearTimeout(t1);clearTimeout(t2);clearInterval(iv);
+    el.classList.add("hide");
+    setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},700);
+  }
+  el.addEventListener("click",close);
+  if(reduce){render(full.length);if(cur)cur.style.display="none";t2=setTimeout(close,1200);return}
+  t1=setTimeout(function(){
+    iv=setInterval(function(){
+      i++;render(i);
+      if(i>=full.length){clearInterval(iv);t2=setTimeout(close,1250)}
+    },95);
+  },260);
+})();
+</script>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
