@@ -1535,11 +1535,11 @@ app.get('/viewer-manifest.webmanifest', (_req, res) => {
   const shortName = name.length <= 12 ? name : 'Kambo TV';
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.json({
-    id: '/viewer',
+    id: '/',
     name,
     short_name: shortName,
     description: appSettings.tagline || 'Movies, series, interviews and music in one place.',
-    start_url: '/viewer',
+    start_url: '/',
     scope: '/',
     display: 'standalone',
     theme_color: '#11101a',
@@ -1548,7 +1548,7 @@ app.get('/viewer-manifest.webmanifest', (_req, res) => {
   });
 });
 
-// Separate Admin App (currently mounted at / for preview) and Viewer App (/viewer)
+// Keep the viewer on the public root URL and mount the admin app at /admin.
 const adminHtmlDev = path.resolve(process.cwd(), 'admin.html');
 const adminHtmlDist = path.resolve(process.cwd(), 'dist', 'admin.html');
 const viewerHtmlDev = path.resolve(process.cwd(), 'index.html');
@@ -1556,10 +1556,10 @@ const viewerHtmlDist = path.resolve(process.cwd(), 'dist', 'index.html');
 
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
-    app.get(['/', '/index.html', '/admin', '/admin/', '/admin/*'], (_req, res) => {
+    app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => {
       res.sendFile(adminHtmlDev);
     });
-    app.get(['/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
+    app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
       res.sendFile(viewerHtmlDev);
     });
     const vite = await createViteServer({
@@ -1570,21 +1570,21 @@ async function startServer() {
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(distPath)) {
-      app.get(['/', '/index.html', '/admin', '/admin/', '/admin/*'], (_req, res) => {
+      app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => {
         res.sendFile(fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev);
       });
-      app.get(['/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
+      app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
         res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
       });
       app.use(express.static(distPath));
       app.get('*', (_req, res) => {
-        res.sendFile(fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev);
+        res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
       });
     }
   }
 
   app.listen(Number(PORT), '0.0.0.0', () => {
-    console.log(`KAMBO BRAND TV Admin Preview running on http://localhost:${PORT} (Viewer: /viewer)`);
+    console.log(`KAMBO BRAND TV Viewer running on http://localhost:${PORT} (Admin: /admin)`);
   });
 }
 
