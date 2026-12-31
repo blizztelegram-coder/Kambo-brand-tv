@@ -1583,64 +1583,44 @@ const viewerHtmlDev = path.resolve(process.cwd(), 'index.html');
 const viewerHtmlDist = path.resolve(process.cwd(), 'dist', 'index.html');
 
 async function startServer() {
-  if (APP_MODE === 'admin') {
-    // ==========================================
-    // DEDICATED ADMIN SERVICE (kambo-brand-admin)
-    // ==========================================
-    if (process.env.NODE_ENV !== 'production') {
-      app.get('*', (_req, res) => res.sendFile(adminHtmlDev));
-      const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
-      app.use(vite.middlewares);
-    } else {
-      const distPath = path.resolve(process.cwd(), 'dist');
-      app.use(express.static(distPath, { index: false }));
-      app.get('*', (_req, res) => {
-        res.sendFile(fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev);
-      });
-    }
-  } else if (APP_MODE === 'viewer') {
-    // ==========================================
-    // DEDICATED VIEWER SERVICE (kambo-brand-tv)
-    // ==========================================
-    if (process.env.NODE_ENV !== 'production') {
-      app.get('*', (_req, res) => res.sendFile(viewerHtmlDev));
-      const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
-      app.use(vite.middlewares);
-    } else {
-      const distPath = path.resolve(process.cwd(), 'dist');
-      app.use(express.static(distPath, { index: false }));
-      app.get('*', (_req, res) => {
-        res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
-      });
-    }
-  } else {
-    // ==========================================
-    // HYBRID MODE (AI Studio Preview & Local Dev)
-    // ==========================================
-    const adminRoutes = [
-      '/admin', '/admin/', '/admin/*',
-      '/' + SECRET_ADMIN_PATH, '/' + SECRET_ADMIN_PATH + '/', '/' + SECRET_ADMIN_PATH + '/*'
-    ];
+  const adminRoutes = [
+    '/admin', '/admin/', '/admin/*',
+    '/' + SECRET_ADMIN_PATH, '/' + SECRET_ADMIN_PATH + '/', '/' + SECRET_ADMIN_PATH + '/*'
+  ];
 
-    if (process.env.NODE_ENV !== 'production') {
-      app.get(adminRoutes, (_req, res) => res.sendFile(adminHtmlDev));
-      app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => res.sendFile(viewerHtmlDev));
-      const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
-      app.use(vite.middlewares);
+  const sendAdmin = (_req: express.Request, res: express.Response) => {
+    const target = process.env.NODE_ENV === 'production' && fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev;
+    res.sendFile(target);
+  };
+
+  const sendViewer = (_req: express.Request, res: express.Response) => {
+    const target = process.env.NODE_ENV === 'production' && fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev;
+    res.sendFile(target);
+  };
+
+  // Explicit admin routes always resolve directly to Admin Studio
+  app.get(adminRoutes, sendAdmin);
+
+  // Explicit viewer routes always resolve directly to Viewer App
+  app.get(['/viewer', '/viewer/', '/viewer/*'], sendViewer);
+
+  if (process.env.NODE_ENV !== 'production') {
+    if (APP_MODE === 'admin') {
+      app.get(['/', '/index.html'], sendAdmin);
     } else {
-      const distPath = path.resolve(process.cwd(), 'dist');
-      if (fs.existsSync(distPath)) {
-        app.get(adminRoutes, (_req, res) => {
-          res.sendFile(fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev);
-        });
-        app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
-          res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
-        });
-        app.use(express.static(distPath, { index: false }));
-        app.get('*', (_req, res) => {
-          res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
-        });
-      }
+      app.get(['/', '/index.html'], sendViewer);
+    }
+    const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(process.cwd(), 'dist');
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath, { index: false }));
+    }
+    if (APP_MODE === 'admin') {
+      app.get('*', sendAdmin);
+    } else {
+      app.get('*', sendViewer);
     }
   }
 
