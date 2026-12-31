@@ -27,6 +27,7 @@ function getSecretAdminPath(): string {
   return 'fk12nsksk9x7m2p';
 }
 const SECRET_ADMIN_PATH = getSecretAdminPath();
+const APP_MODE = (process.env.APP_MODE || '').trim().toLowerCase(); // 'admin' | 'viewer' | ''
 
 // Initialize Google GenAI if API key is present
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
@@ -1505,6 +1506,18 @@ app.get('/firebase-applet-config.json', (_req, res) => {
   }
 });
 
+app.get('/admin-sw.js', (_req, res) => {
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.setHeader('Cache-Control', 'no-cache');
+  const adminSw = path.join(publicDir, 'admin-sw.js');
+  if (fs.existsSync(adminSw)) {
+    res.sendFile(adminSw);
+  } else {
+    res.sendFile(path.join(publicDir, 'sw.js'));
+  }
+});
+
 app.get('/sw.js', (_req, res) => {
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   res.setHeader('Service-Worker-Allowed', '/');
@@ -1527,15 +1540,17 @@ const pwaIconsList = (customUrl?: string) => {
   return list;
 };
 
-app.get('/manifest.webmanifest', (_req, res) => {
+app.get(['/admin-manifest.webmanifest', '/manifest.webmanifest'], (_req, res) => {
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  const isAdminRoot = APP_MODE === 'admin';
+  const startPath = isAdminRoot ? '/' : ('/' + SECRET_ADMIN_PATH);
   res.json({
-    id: '/' + SECRET_ADMIN_PATH,
+    id: startPath,
     name: 'KAMBO BRAND ADMIN',
     short_name: 'Kambo Admin',
     description: 'Dedicated Admin Studio for KAMBO BRAND TV',
-    start_url: '/' + SECRET_ADMIN_PATH,
-    scope: '/' + SECRET_ADMIN_PATH,
+    start_url: startPath,
+    scope: startPath,
     display: 'standalone',
     theme_color: '#0c0913',
     background_color: '#0c0913',
@@ -1561,44 +1576,71 @@ app.get('/viewer-manifest.webmanifest', (_req, res) => {
   });
 });
 
-// Public Viewer App at root (/), Admin Studio behind secret ADMIN_PATH
+// App Entry Points
 const adminHtmlDev = path.resolve(process.cwd(), 'admin.html');
 const adminHtmlDist = path.resolve(process.cwd(), 'dist', 'admin.html');
 const viewerHtmlDev = path.resolve(process.cwd(), 'index.html');
 const viewerHtmlDist = path.resolve(process.cwd(), 'dist', 'index.html');
-const secretAdminRoutes = ['/' + SECRET_ADMIN_PATH, '/' + SECRET_ADMIN_PATH + '/', '/' + SECRET_ADMIN_PATH + '/*'];
 
 async function startServer() {
-  app.get('/admin.html', (_req, res) => res.status(404).send('Not found'));
-  if (SECRET_ADMIN_PATH.toLowerCase() !== 'admin') {
-    app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => res.status(404).send('Not found'));
-  }
-
-  if (process.env.NODE_ENV !== 'production') {
-    app.get(secretAdminRoutes, (_req, res) => {
-      res.sendFile(adminHtmlDev);
-    });
-    app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
-      res.sendFile(viewerHtmlDev);
-    });
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.resolve(process.cwd(), 'dist');
-    if (fs.existsSync(distPath)) {
-      app.get(secretAdminRoutes, (_req, res) => {
+  if (APP_MODE === 'admin') {
+    // ==========================================
+    // DEDICATED ADMIN SERVICE (kambo-brand-admin)
+    // ==========================================
+    if (process.env.NODE_ENV !== 'production') {
+      app.get('*', (_req, res) => res.sendFile(adminHtmlDev));
+      const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.resolve(process.cwd(), 'dist');
+      app.use(express.static(distPath, { index: false }));
+      app.get('*', (_req, res) => {
         res.sendFile(fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev);
       });
-      app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
-        res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
-      });
+    }
+  } else if (APP_MODE === 'viewer') {
+    // ==========================================
+    // DEDICATED VIEWER SERVICE (kambo-brand-tv)
+    // ==========================================
+    if (process.env.NODE_ENV !== 'production') {
+      app.get('*', (_req, res) => res.sendFile(viewerHtmlDev));
+      const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.resolve(process.cwd(), 'dist');
       app.use(express.static(distPath, { index: false }));
       app.get('*', (_req, res) => {
         res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
       });
+    }
+  } else {
+    // ==========================================
+    // HYBRID MODE (AI Studio Preview & Local Dev)
+    // ==========================================
+    const adminRoutes = [
+      '/admin', '/admin/', '/admin/*',
+      '/' + SECRET_ADMIN_PATH, '/' + SECRET_ADMIN_PATH + '/', '/' + SECRET_ADMIN_PATH + '/*'
+    ];
+
+    if (process.env.NODE_ENV !== 'production') {
+      app.get(adminRoutes, (_req, res) => res.sendFile(adminHtmlDev));
+      app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => res.sendFile(viewerHtmlDev));
+      const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.resolve(process.cwd(), 'dist');
+      if (fs.existsSync(distPath)) {
+        app.get(adminRoutes, (_req, res) => {
+          res.sendFile(fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev);
+        });
+        app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
+          res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
+        });
+        app.use(express.static(distPath, { index: false }));
+        app.get('*', (_req, res) => {
+          res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
+        });
+      }
     }
   }
 
