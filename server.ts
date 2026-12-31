@@ -3,6 +3,8 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import http from 'http';
+import https from 'https';
 import { GoogleGenAI } from '@google/genai';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import dotenv from 'dotenv';
@@ -1533,7 +1535,7 @@ app.get('/manifest.webmanifest', (_req, res) => {
     short_name: 'Kambo Admin',
     description: 'Dedicated Admin Studio for KAMBO BRAND TV',
     start_url: '/' + SECRET_ADMIN_PATH,
-    scope: '/',
+    scope: '/' + SECRET_ADMIN_PATH,
     display: 'standalone',
     theme_color: '#0c0913',
     background_color: '#0c0913',
@@ -1602,6 +1604,17 @@ async function startServer() {
 
   app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`KAMBO BRAND TV Viewer running on http://localhost:${PORT} (Admin: /${SECRET_ADMIN_PATH})`);
+
+    const pingTarget = process.env.RENDER_EXTERNAL_URL || process.env.APP_URL || '';
+    if (pingTarget && !pingTarget.includes('localhost') && !pingTarget.includes('127.0.0.1')) {
+      setInterval(() => {
+        const url = `${pingTarget.replace(/\/+$/, '')}/api/health`;
+        const client = url.startsWith('https') ? https : http;
+        client.get(url, (res) => {
+          res.on('data', () => {});
+        }).on('error', () => {});
+      }, 10 * 60 * 1000).unref();
+    }
   });
 }
 
