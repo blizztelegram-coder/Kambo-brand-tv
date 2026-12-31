@@ -50,17 +50,17 @@
 }
 
 .kh-bar {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 9px 10px;
+  padding: 10px 14px;
   border-radius: 24px;
 }
 .kh-actions { display: flex; align-items: center; gap: 6px; justify-self: end; }
-.kh .get-app-btn { display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 11px; border-radius: 15px; background: linear-gradient(135deg,#9146d6,#ff2a4b); color: #fff; font-size: 11.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 14px rgba(145,70,214,.38); }
-.kh .get-app-btn .material-icons-round { font-size: 16px; }
-@media(max-width:360px){ .kh .get-app-btn span:last-child { display: none; } .kh .get-app-btn { padding: 0 9px; } }
+.kh .get-app-btn { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 10px; border-radius: 14px; background: linear-gradient(135deg,#9146d6,#ff2a4b); color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 14px rgba(145,70,214,.38); }
+.kh .get-app-btn .material-icons-round { font-size: 15px; }
+@media(max-width:300px){ .kh .get-app-btn span:last-child { display: none; } .kh .get-app-btn { padding: 0 8px; } }
 
 .kh button {
   font: inherit;
@@ -175,8 +175,32 @@ body{margin:0;background:#090811;color:#fff;font-family:"Plus Jakarta Sans",syst
 *{box-sizing:border-box}a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 .kh.cats{position:static;padding-top:0}.cats .kh-nav{border-radius:20px}.kh.cats ul{gap:6px;padding:4px}.kh.cats .kh-pill{min-height:32px;padding:0 16px;font-size:12px;border-radius:16px}.kh{transition:transform .3s}.kh.off{transform:translateY(-110%)}.kh:has(:focus-visible){transform:none}
-.kh-bar{grid-template-columns:40px 40px minmax(0,1fr) 40px 40px;gap:4px}.kh .kh-icon{width:40px;height:40px}.kh-brand{grid-column:3;padding-inline:0}@media(max-width:359px){.kh-bar{grid-template-columns:36px 36px minmax(0,1fr) 36px 36px;padding-inline:6px}.kh .kh-icon{width:36px;height:36px}.kh .kh-name{font-size:11px;letter-spacing:0}}
+.kh-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}
 .kh-logo{display:none}.kh-name{font-size:clamp(12px,3.4vw,17px)}
+.floating-install-banner {
+  position: fixed;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  right: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  background: rgba(21, 17, 32, 0.96);
+  border: 1px solid rgba(182, 107, 250, 0.45);
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 99;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+.fib-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fib-info .material-icons-round { font-size: 28px; color: #b66bfa; flex: none; }
+.fib-info b { display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fib-info small { display: block; font-size: 11.5px; color: #a49ab8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fib-acts { display: flex; align-items: center; gap: 8px; flex: none; }
 main,footer{max-width:1120px;margin:0 auto;padding:0 14px}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h2{font-size:16px;display:flex;justify-content:space-between;margin:28px 0 12px}h2 a{font-size:13px;color:#b66bfa}
@@ -1118,7 +1142,7 @@ function AuthPage({p,save,modeInit="login",onAuth,showBack=false,cfg=null,isInst
       <div className="auth-shade"/>
     </div>
     ${showBack&&html`<button type="button" className="auth-back" aria-label=${x("Rudi nyuma","Go back")} onClick=${goBack}><${Icon} n="left"/></button>`}
-    ${!showBack&&!isInstalled&&onInstall&&html`<button type="button" onClick=${onInstall} style=${{position:"fixed",top:"calc(12px + env(safe-area-inset-top,0px))",left:"12px",zIndex:4,display:"inline-flex",alignItems:"center",gap:"5px",height:"38px",padding:"0 12px",borderRadius:"14px",background:"linear-gradient(135deg,#9146d6,#ff2a4b)",color:"#fff",fontSize:"12px",fontWeight:800,boxShadow:"0 6px 18px rgba(0,0,0,.45)"}}><${GI} n="download"/>${x("Pata App","Get App")}</button>`}
+    ${!showBack&&!isInstalled&&onInstall&&html`<button type="button" onClick=${onInstall} style=${{position:"fixed",top:"calc(12px + env(safe-area-inset-top,0px))",left:"12px",zIndex:4,display:"inline-flex",alignItems:"center",gap:"5px",height:"38px",padding:"0 12px",borderRadius:"14px",background:"linear-gradient(135deg,#9146d6,#ff2a4b)",color:"#fff",fontSize:"12px",fontWeight:800,boxShadow:"0 6px 18px rgba(0,0,0,.45)"}}><${GI} n="download"/>Install App</button>`}
     ${save&&html`<div className="seg" style=${{position:"fixed",top:"calc(12px + env(safe-area-inset-top,0px))",right:"12px",zIndex:4,background:"rgba(16,11,26,.72)",border:"1px solid rgba(255,255,255,.14)",backdropFilter:"blur(12px)"}}>${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${p.lang===v} onClick=${()=>save({lang:v})}>${l}</button>`)}</div>`}
     <form className="auth-card" onSubmit=${submit} noValidate>
       <div className="auth-brand">
@@ -1655,10 +1679,11 @@ function App(){
     return()=>{removeEventListener("scroll",s);removeEventListener("hashchange",h);removeEventListener("keydown",k)}},[]);
   const [page,arg]=route.split("/");
   const installModalEl=installGuide&&html`<div className="pwa-modal-veil" onClick=${()=>setInstallGuide(false)}><div className="pwa-modal" role="dialog" aria-modal="true" onClick=${e=>e.stopPropagation()}>
-    <h3><span>${p.lang==="sw"?"Pata App ya KAMBO BRAND TV":"Install KAMBO BRAND TV"}</span><button type="button" onClick=${()=>setInstallGuide(false)}>✕</button></h3>
+    <h3><span>${p.lang==="sw"?"Install App — KAMBO BRAND TV":"Install KAMBO BRAND TV"}</span><button type="button" onClick=${()=>setInstallGuide(false)}>✕</button></h3>
     <p>${/iphone|ipad|ipod/i.test(navigator.userAgent)
       ?(p.lang==="sw"?"Kwenye iPhone/iPad: Bonyeza kitufe cha Share kwenye Safari kisha chagua \"Add to Home Screen\".":"On iPhone/iPad: Tap the Share button in Safari, then scroll down and tap \"Add to Home Screen\".")
-      :(p.lang==="sw"?"Kwenye Android au Kompyuta: Bonyeza menyu ya kivinjari (⋮) kisha chagua \"Install app\" au \"Add to Home screen\".":"On Android/Desktop: Tap your browser menu (⋮) and choose \"Install app\" or \"Add to Home screen\".")}</p>
+      :(p.lang==="sw"?"Kwenye Android au Kompyuta: Bonyeza menyu ya kivinjari (⋮) kisha chagua \"Install app\" au \"Add to Home screen\". Kama uko ndani ya preview, fungua kwenye tab mpya kwanza.":"On Android/Desktop: Tap your browser menu (⋮) and choose \"Install app\" or \"Add to Home screen\". If inside a preview frame, open in a browser tab first.")}</p>
+    ${window.self!==window.top&&html`<a className="cta" href=${location.href} target="_blank" rel="noopener noreferrer" style=${{display:"block",textAlign:"center",marginBottom:"8px",background:"rgba(255,255,255,.12)"}}>${p.lang==="sw"?"Fungua kwenye Tab Mpya":"Open in Browser Tab"}</a>`}
     <button type="button" className="cta" style=${{width:"100%"}} onClick=${()=>setInstallGuide(false)}>${p.lang==="sw"?"Sawa":"Got it"}</button>
   </div></div>`;
   if(!authUser){
@@ -1720,7 +1745,7 @@ function App(){
   return html`<div>
   ${(!page||page==="c"||page==="search")&&html`<header className=${"kh"+(off&&!searching?" off":"")}><div className=${"kh-bar"+(searching?" finding":"")}><button className="kh-icon" aria-label="Open menu" aria-expanded=${open} onClick=${()=>setOpen(true)}><${Icon} n="menu"/></button>
     ${searching?html`<label className="hsearch"><${Icon} n="search"/><input ref=${input} type="search" enterKeyHint="search" aria-label="Search" placeholder=${page==="c"?T("Search")+" "+arg:T("Search")} value=${q} onFocus=${()=>setFocused(true)} onChange=${e=>{setQ(e.target.value);setFocused(true);emitAct("search",{q:e.target.value})}}/></label><button className="kh-icon" aria-label="Close search" onClick=${closeSearch}>✕</button>`
-    :html`<a className="kh-brand" href="#/">${appIcon&&html`<img className="kh-logo" src=${appIcon} alt=""/>`}<span className="kh-name">${brandHead} <b>${brandTail||"TV"}</b></span></a><div className="kh-actions">${!isInstalled&&html`<button type="button" className="get-app-btn" onClick=${triggerInstall} aria-label=${sx("Pata App","Get App")}><${GI} n="download"/><span>${sx("Pata App","Get App")}</span></button>`}<button className="kh-icon" aria-label="Search" onClick=${openSearch}><${Icon} n="search"/></button>${IconLink("#/notifications","bell","Notifications")}</div>`}</div></header>`}
+    :html`<a className="kh-brand" href="#/">${appIcon&&html`<img className="kh-logo" src=${appIcon} alt=""/>`}<span className="kh-name">${brandHead} <b>${brandTail||"TV"}</b></span></a><div className="kh-actions">${!isInstalled&&html`<button type="button" className="get-app-btn" onClick=${triggerInstall} aria-label="Install App"><${GI} n="download"/><span>Install App</span></button>`}<button className="kh-icon" aria-label="Search" onClick=${openSearch}><${Icon} n="search"/></button>${IconLink("#/notifications","bell","Notifications")}</div>`}</div></header>`}
   ${(!page||page==="c")&&html`<div className="kh cats"><nav className="kh-nav" aria-label="Categories"><ul>${allCats.map(([label,c])=>html`<li key=${label}><a className="kh-pill" style=${{display:"flex",alignItems:"center"}} aria-pressed=${c?route==="c/"+c:!route} href=${c?link(c):"#/"}>${label}</a></li>`)}</ul></nav></div>`}
   ${open&&html`<div><div className="shade" onClick=${()=>setOpen(false)}/><aside className="drawer" aria-label=${sx("Mipangilio na Akaunti","Settings and Account")}>
     <div className="drawer-top"><b style=${{display:"inline-flex",alignItems:"center",gap:"8px"}}>${appIcon&&html`<img src=${appIcon} alt="" style=${{width:"26px",height:"26px",borderRadius:"8px",objectFit:"cover"}}/>`}${brandHead} <em>${brandTail||"TV"}</em></b><button type="button" aria-label=${sx("Funga menyu","Close menu")} onClick=${()=>setOpen(false)}>✕</button></div>
@@ -1735,7 +1760,7 @@ function App(){
       <small>${sub.fullAccess?sx("Ruhusa kamili ya kutazama video zote","Full Access — watch all videos"):sub.active?sx("Kinaisha ","Expires ")+sub.endStr:sub.expired?sx("Kimeisha muda — chagua kipya","Plan expired — renew plan"):sx("Bonyeza kuona vifurushi na muda wako","Tap to view plans and remaining time")}</small>
       <div className="d-bar"><i style=${{width:sub.pct+"%"}}/></div>
     </a>
-    ${!isInstalled&&html`<button type="button" className="d-link" style=${{width:"100%",textAlign:"left",border:"1px solid rgba(182,107,250,.45)",background:"linear-gradient(135deg,rgba(145,70,214,.26),rgba(255,42,75,.18))"}} onClick=${()=>{setOpen(false);triggerInstall()}}><${GI} n="install_mobile"/><span><b>${sx("Pata App (Get App)","Get App")}</b><small style=${{display:"block",fontSize:"11px",opacity:.8}}>${sx("Sakinisha kwenye simu au kompyuta","Install on home screen / desktop")}</small></span><span className="material-icons-round chev" aria-hidden="true">download</span></button>`}
+    ${!isInstalled&&html`<button type="button" className="d-link" style=${{width:"100%",textAlign:"left",border:"1px solid rgba(182,107,250,.45)",background:"linear-gradient(135deg,rgba(145,70,214,.26),rgba(255,42,75,.18))"}} onClick=${()=>{setOpen(false);triggerInstall()}}><${GI} n="install_mobile"/><span><b>Install App</b><small style=${{display:"block",fontSize:"11px",opacity:.8}}>${sx("Sakinisha kwenye simu au kompyuta","Install on home screen / desktop")}</small></span><span className="material-icons-round chev" aria-hidden="true">download</span></button>`}
     <h3>${sx("Akaunti","Account")}</h3>
     ${DLink("profile","person",T("My profile"))}
     ${DLink("subscription","workspace_premium",sx("Muda wa Kifurushi","Subscription"))}

@@ -248,7 +248,7 @@ const remSub=(iso,nowMs=Date.now())=>{
 };
 const readLang=()=>{try{return localStorage.getItem("kambo-admin-lang")||"en"}catch(e){return"en"}};
 
-function AuthScreen({lang,setLang,onAuthed}){
+function AuthScreen({lang,setLang,onAuthed,isInstalled=false,onInstall=null}){
   const x=(sw,en)=>lang==="sw"?sw:en;
   const [status,setStatus]=useState({loading:true,needsSetup:false});
   const [name,setName]=useState("Admin"),[email,setEmail]=useState(""),[pass,setPass]=useState(""),[pass2,setPass2]=useState("");
@@ -299,7 +299,10 @@ function AuthScreen({lang,setLang,onAuthed}){
   };
 
   return html`<div className="auth-wrap"><form className="auth-card" onSubmit=${submit} noValidate>
-    <div style=${{display:"flex",justifyContent:"flex-end",marginBottom:"8px"}}><div className="lang-seg">${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${lang===v} onClick=${()=>setLang(v)}>${l}</button>`)}</div></div>
+    <div style=${{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"8px",marginBottom:"10px"}}>
+      ${!isInstalled&&onInstall?html`<button type="button" className="btn btn-sec btn-sm" onClick=${onInstall}><${I} n="install_mobile"/>Install App</button>`:html`<span/>`}
+      <div className="lang-seg">${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${lang===v} onClick=${()=>setLang(v)}>${l}</button>`)}</div>
+    </div>
     <div className="auth-logo"><div className="auth-mark">KB</div><div><h1>KAMBO BRAND <em>ADMIN</em></h1><p>${x("Mfumo maalum wa usimamizi","Dedicated management console")}</p></div></div>
     ${status.loading?html`<p className="empty">${x("Inapakia...","Loading...")}</p>`:html`<div>
       <button type="button" className="btn btn-sec btn-wide" style=${{marginBottom:"12px"}} disabled=${busy} onClick=${googleAdmin}><${I} n="login"/>${x("Ingia kwa Google (Firebase Admin)","Continue with Google (Firebase)")}</button>
@@ -1011,8 +1014,21 @@ function AdminApp(){
     });
   },[users,uq,uFilter,nowMs]);
 
+  const installModalEl=installHelp&&html`<div className="veil" onClick=${()=>setInstallHelp(false)}><div className="modal" style=${{maxWidth:"420px"}} onClick=${e=>e.stopPropagation()}>
+      <div className="modal-h"><h3>${x("Install App — Admin Studio","Install Admin Studio")}</h3><button className="btn btn-sec btn-sm" onClick=${()=>setInstallHelp(false)}>✕</button></div>
+      <p style=${{fontSize:"13.5px",lineHeight:1.55,color:"var(--muted)",margin:"0 0 14px"}}>
+        ${/iphone|ipad|ipod/i.test(navigator.userAgent)
+          ?x("Kwenye iPhone/iPad: Bonyeza kitufe cha Share (chini au juu ya Safari) kisha chagua \"Add to Home Screen\".","On iPhone/iPad: Tap the Share icon in Safari, then scroll and tap \"Add to Home Screen\".")
+          :x("Kwenye Android au Kompyuta: Fungua menyu ya kivinjari (⋮) kisha bonyeza \"Install app\" au \"Add to Home screen\". Kama uko ndani ya preview, fungua kwenye tab mpya kwanza.","On Android/Desktop: Open your browser menu (⋮) and choose \"Install app\" or \"Add to Home screen\". If inside a preview frame, open in a browser tab first.")}
+      </p>
+      <div className="actions" style=${{justifyContent:"flex-end",gap:"8px"}}>
+        ${window.self!==window.top&&html`<a className="btn btn-sec" href=${location.href} target="_blank" rel="noopener noreferrer"><${I} n="open_in_new"/>${x("Fungua Tab Mpya","Open Browser Tab")}</a>`}
+        <button type="button" className="btn btn-pri" onClick=${()=>setInstallHelp(false)}>${x("Sawa","Got it")}</button>
+      </div>
+    </div></div>`;
+
   if(booting)return html`<div className="auth-wrap"><p className="empty">${x("Inapakia Admin Studio...","Loading Admin Studio...")}</p></div>`;
-  if(!admin)return html`<${AuthScreen} lang=${lang} setLang=${setLang} onAuthed=${(a,tk)=>{setOpenPreview(false);setAdmin(a);setToken(tk)}}/>`;
+  if(!admin)return html`<div><${AuthScreen} lang=${lang} setLang=${setLang} isInstalled=${isInstalled} onInstall=${triggerInstall} onAuthed=${(a,tk)=>{setOpenPreview(false);setAdmin(a);setToken(tk)}}/>${installModalEl}${toast&&html`<div className="toast" role="status">${toast}</div>`}</div>`;
 
   const nav=[
     ["dashboard","dashboard",x("Muhtasari","Dashboard"),null],
@@ -1040,6 +1056,7 @@ function AdminApp(){
           <a className="brand" href="#top" onClick=${e=>{e.preventDefault();setTab("dashboard")}}><b>KAMBO BRAND <em>ADMIN</em></b></a>
         </div>
         <div className="topbar-r">
+          ${!isInstalled&&html`<button type="button" className="btn btn-sec btn-sm" onClick=${triggerInstall}><${I} n="install_mobile"/><span>Install App</span></button>`}
           <button className="btn btn-sec btn-sm" disabled=${busy} onClick=${loadAll} aria-label=${x("Onyesha upya","Refresh")} title=${x("Onyesha upya","Refresh")}><${I} n="refresh"/></button>
           <a className="btn btn-pri btn-sm" href="/" target="_blank" rel="noopener noreferrer"><${I} n="open_in_new"/><span className="hide-xs">${x("Fungua App","Open App")}</span></a>
         </div>
@@ -1599,7 +1616,7 @@ function AdminApp(){
               <span className=${"st "+(notifPerm==="granted"?"ok":notifPerm==="denied"?"bad":"warn")}>${notifPerm==="granted"?"ON":notifPerm==="denied"?"OFF":"Ask"}</span>
             </button>
             ${!isInstalled&&html`<button type="button" className="sp-link" onClick=${()=>{setSidePanel(false);triggerInstall()}}>
-              <span className="sp-link-l"><${I} n="install_mobile"/>${x("Sakinisha Admin App (Get App)","Get Admin App")}</span>
+              <span className="sp-link-l"><${I} n="install_mobile"/>Install App</span>
               <${I} n="download"/>
             </button>`}
           </div>
@@ -1629,17 +1646,7 @@ function AdminApp(){
       </aside>
     </div>`}
 
-    ${installHelp&&html`<div className="veil" onClick=${()=>setInstallHelp(false)}><div className="modal" style=${{maxWidth:"420px"}} onClick=${e=>e.stopPropagation()}>
-      <div className="modal-h"><h3>${x("Sakinisha Admin Studio (Get App)","Install Admin Studio")}</h3><button className="btn btn-sec btn-sm" onClick=${()=>setInstallHelp(false)}>✕</button></div>
-      <p style=${{fontSize:"13.5px",lineHeight:1.55,color:"var(--muted)",margin:"0 0 14px"}}>
-        ${/iphone|ipad|ipod/i.test(navigator.userAgent)
-          ?x("Kwenye iPhone/iPad: Bonyeza kitufe cha Share (chini au juu ya Safari) kisha chagua \"Add to Home Screen\".","On iPhone/iPad: Tap the Share icon in Safari, then scroll and tap \"Add to Home Screen\".")
-          :x("Kwenye Android au Kompyuta: Fungua menyu ya kivinjari (⋮) kisha bonyeza \"Install app\" au \"Add to Home screen\". Kama uko ndani ya preview, fungua kwenye tab mpya kwanza.","On Android/Desktop: Open your browser menu (⋮) and choose \"Install app\" or \"Add to Home screen\". If inside a preview frame, open in a browser tab first.")}
-      </p>
-      <div className="actions" style=${{justifyContent:"flex-end"}}>
-        <button type="button" className="btn btn-pri" onClick=${()=>setInstallHelp(false)}>${x("Sawa","Got it")}</button>
-      </div>
-    </div></div>`}
+    ${installModalEl}
 
     ${toast&&html`<div className="toast" role="status">${toast}</div>`}
   </div>`;
