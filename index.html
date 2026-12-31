@@ -1499,7 +1499,7 @@ function App(){
   const [p,setP]=useState(prefs);
   prefs=p;
   const sayPwa=m=>{setPwaToast(m);clearTimeout(window.__pwaT);window.__pwaT=setTimeout(()=>setPwaToast(""),2800)};
-  const fireViewerNotify=async(title,body,url="/viewer#/notifications")=>{
+  const fireViewerNotify=async(title,body,url="/#/notifications")=>{
     if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
     const icon=safeMedia(cfgRef.current?.settings?.appIcon)||"/pwa-192x192.png";
     try{
@@ -1518,7 +1518,7 @@ function App(){
       setNotifPerm(perm);
       if(perm==="granted"){
         sayPwa(x("Arifa zimewashwa!","Notifications enabled!"));
-        fireViewerNotify("KAMBO BRAND TV",x("Sasa utapokea taarifa za filamu mpya na ofa moja kwa moja.","You will now receive live updates on new movies and offers."),"/viewer#/notifications");
+        fireViewerNotify("KAMBO BRAND TV",x("Sasa utapokea taarifa za filamu mpya na ofa moja kwa moja.","You will now receive live updates on new movies and offers."),"/#/notifications");
       }else if(perm==="denied"){
         sayPwa(x("Arifa zimezuiwa kwenye mipangilio ya kivinjari.","Notifications blocked in browser settings."));
       }
@@ -1583,7 +1583,7 @@ function App(){
         if(latest&&latest.id){
           const prevId=localStorage.getItem("kambo-last-note");
           if(prevId&&prevId!==latest.id&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
-            fireViewerNotify(latest.title||"KAMBO BRAND TV",latest.message||"","/viewer#/notifications");
+            fireViewerNotify(latest.title||"KAMBO BRAND TV",latest.message||"","/#/notifications");
           }
           localStorage.setItem("kambo-last-note",latest.id);
         }
@@ -1679,7 +1679,7 @@ function App(){
   else if(cur)body=html`<${Details} key=${arg} m=${cur} user=${authUser} castingEnabled=${castingEnabled}/>`;
   else if(page==="search")body=html`<${Search} q=${q} active=${focused} pick=${w=>{setQ(w);setFocused(true)}}/>`;
   else if(page==="library")body=html`<section><h2>My Library</h2>${savedItems.length?html`<div className="grid">${savedItems.map(m=>html`<${MovieCard} key=${m.id} m=${m}/>`)}</div>`:html`<p>Nothing saved yet. Use Add to Library on any title.</p>`}</section>`;
-  else if(page==="notifications")body=html`<${NotificationsPage} p=${p} cfg=${cfg} notifPerm=${notifPerm} onReqNotify=${requestViewerNotify} onTestNotify=${()=>fireViewerNotify("KAMBO BRAND TV",p.lang==="sw"?"Arifa zako zinafanya kazi kikamilifu!":"Your notifications are working!","/viewer#/notifications")}/>`;
+  else if(page==="notifications")body=html`<${NotificationsPage} p=${p} cfg=${cfg} notifPerm=${notifPerm} onReqNotify=${requestViewerNotify} onTestNotify=${()=>fireViewerNotify("KAMBO BRAND TV",p.lang==="sw"?"Arifa zako zinafanya kazi kikamilifu!":"Your notifications are working!","/#/notifications")}/>`;
   else if(page==="contact")body=html`<section><h2>Contact Us</h2><p>Wasiliana nasi au tufuate:</p><${Social}/></section>`;
   else if(page==="18"&&p.family)body=html`<section><h2>Family mode</h2><p>${p.lang==="sw"?"Sehemu hii imefichwa.":"This section is hidden."}</p></section>`;
   else if(page==="18")body=html`<${Adult} p=${p} cfg=${cfg}/>`;

@@ -16,6 +16,16 @@ app.use(express.json({ limit: '100kb' }));
 
 const PORT = process.env.PORT || 3000;
 
+function getSecretAdminPath(): string {
+  const raw = (process.env.ADMIN_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+  const reserved = new Set(['api', 'viewer', 'uploads', 'assets', 'src', 'admin.html', 'index.html']);
+  if (raw && /^[a-zA-Z0-9_-]{4,80}$/.test(raw) && !reserved.has(raw.toLowerCase())) {
+    return raw;
+  }
+  return 'fk12nsksk9x7m2p';
+}
+const SECRET_ADMIN_PATH = getSecretAdminPath();
+
 // Initialize Google GenAI if API key is present
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
 
@@ -1343,6 +1353,7 @@ app.get('/api/admin/health', requireAdmin, (_req, res) => {
       expressApi: true,
       viewerRoute: fs.existsSync(viewerHtmlDev),
       adminRoute: fs.existsSync(adminHtmlDev),
+      adminPath: '/' + SECRET_ADMIN_PATH,
       geminiAiKey: !!process.env.GEMINI_API_KEY,
       adminAuthLocked: !isAdminOpenPreview(),
       r2Storage: !!getR2Config(),
@@ -1517,11 +1528,11 @@ const pwaIconsList = (customUrl?: string) => {
 app.get('/manifest.webmanifest', (_req, res) => {
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.json({
-    id: '/',
+    id: '/' + SECRET_ADMIN_PATH,
     name: 'KAMBO BRAND ADMIN',
     short_name: 'Kambo Admin',
     description: 'Dedicated Admin Studio for KAMBO BRAND TV',
-    start_url: '/',
+    start_url: '/' + SECRET_ADMIN_PATH,
     scope: '/',
     display: 'standalone',
     theme_color: '#0c0913',
@@ -1548,15 +1559,21 @@ app.get('/viewer-manifest.webmanifest', (_req, res) => {
   });
 });
 
-// Keep the viewer on the public root URL and mount the admin app at /admin.
+// Public Viewer App at root (/), Admin Studio behind secret ADMIN_PATH
 const adminHtmlDev = path.resolve(process.cwd(), 'admin.html');
 const adminHtmlDist = path.resolve(process.cwd(), 'dist', 'admin.html');
 const viewerHtmlDev = path.resolve(process.cwd(), 'index.html');
 const viewerHtmlDist = path.resolve(process.cwd(), 'dist', 'index.html');
+const secretAdminRoutes = ['/' + SECRET_ADMIN_PATH, '/' + SECRET_ADMIN_PATH + '/', '/' + SECRET_ADMIN_PATH + '/*'];
 
 async function startServer() {
+  app.get('/admin.html', (_req, res) => res.status(404).send('Not found'));
+  if (SECRET_ADMIN_PATH.toLowerCase() !== 'admin') {
+    app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => res.status(404).send('Not found'));
+  }
+
   if (process.env.NODE_ENV !== 'production') {
-    app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => {
+    app.get(secretAdminRoutes, (_req, res) => {
       res.sendFile(adminHtmlDev);
     });
     app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
@@ -1570,13 +1587,13 @@ async function startServer() {
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(distPath)) {
-      app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => {
+      app.get(secretAdminRoutes, (_req, res) => {
         res.sendFile(fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev);
       });
       app.get(['/', '/index.html', '/viewer', '/viewer/', '/viewer/*'], (_req, res) => {
         res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
       });
-      app.use(express.static(distPath));
+      app.use(express.static(distPath, { index: false }));
       app.get('*', (_req, res) => {
         res.sendFile(fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev);
       });
@@ -1584,7 +1601,7 @@ async function startServer() {
   }
 
   app.listen(Number(PORT), '0.0.0.0', () => {
-    console.log(`KAMBO BRAND TV Viewer running on http://localhost:${PORT} (Admin: /admin)`);
+    console.log(`KAMBO BRAND TV Viewer running on http://localhost:${PORT} (Admin: /${SECRET_ADMIN_PATH})`);
   });
 }
 

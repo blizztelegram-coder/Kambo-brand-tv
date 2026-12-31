@@ -310,7 +310,7 @@ function AuthScreen({lang,setLang,onAuthed}){
       ${status.needsSetup&&html`<div className="field"><label>${x("Thibitisha neno la siri","Confirm password")}</label><div className="inp-box"><${I} n="verified_user"/><input type=${showP?"text":"password"} value=${pass2} onChange=${e=>setPass2(e.target.value)} maxLength=${128}/></div></div>`}
       ${err&&html`<div className="err-box" role="alert">${err}</div>`}
       <button type="submit" className="btn btn-pri btn-wide" disabled=${busy}>${busy?x("Subiri...","Please wait..."):status.needsSetup?x("Hifadhi na Ingia Admin","Create Admin & Enter"):x("Ingia Admin Panel","Sign in to Admin")}</button>
-      <div style=${{textAlign:"center",marginTop:"14px"}}><a href="/viewer" style=${{fontSize:"12px",color:"#a49ab8"}}>${x("← Fungua App ya Watazamaji","← Open viewer app")}</a></div>
+      <div style=${{textAlign:"center",marginTop:"14px"}}><a href="/" style=${{fontSize:"12px",color:"#a49ab8"}}>${x("← Fungua App ya Watazamaji","← Open viewer app")}</a></div>
     </div>`}
   </form></div>`;
 }
@@ -924,7 +924,7 @@ function AdminApp(){
       }
       setNoteForm({title:"",message:"",type:"release",audience:"all",pinAnnouncement:true});
       say(x("Taarifa imetumwa kwa watumiaji!","Notification sent!"));
-      fireSystemNotify("Broadcast Sent: "+(sentTitle||"KAMBO BRAND TV"),sentMsg,"/viewer#/notifications");
+      fireSystemNotify("Broadcast Sent: "+(sentTitle||"KAMBO BRAND TV"),sentMsg,"/#/notifications");
       await loadAll();
     }catch(ex){say(ex.message)}
   };
@@ -1041,7 +1041,7 @@ function AdminApp(){
         </div>
         <div className="topbar-r">
           <button className="btn btn-sec btn-sm" disabled=${busy} onClick=${loadAll} aria-label=${x("Onyesha upya","Refresh")} title=${x("Onyesha upya","Refresh")}><${I} n="refresh"/></button>
-          <a className="btn btn-pri btn-sm" href="/viewer" target="_blank" rel="noopener noreferrer"><${I} n="open_in_new"/><span className="hide-xs">${x("Fungua App","Open App")}</span></a>
+          <a className="btn btn-pri btn-sm" href="/" target="_blank" rel="noopener noreferrer"><${I} n="open_in_new"/><span className="hide-xs">${x("Fungua App","Open App")}</span></a>
         </div>
       </header>
       <nav className="subnav-bar" aria-label=${x("Vituo vya Admin","Admin Navigation")}>
@@ -1312,8 +1312,8 @@ function AdminApp(){
               ["Firebase Firestore",!!health.services.firebaseFirestore],
               ["Cloudflare R2 Storage",!!health.services.r2Storage],
               ["Express API Server",health.services.expressApi],
-              ["Viewer App (/viewer)",health.services.viewerRoute],
-              ["Admin App (/ & /admin)",health.services.adminRoute],
+              ["Viewer App (/)",health.services.viewerRoute],
+              ["Admin Studio ("+(health.services.adminPath||"Secret URL")+")",health.services.adminRoute],
               ["Gemini AI Guide Key",health.services.geminiAiKey],
               [x("Ulinzi wa Login ya Admin","Admin Login Lock"),health.services.adminAuthLocked],
             ].map(([lb,ok])=>html`<div key=${lb} className="svc-row"><b>${lb}</b><span className=${"st "+(ok?"ok":"warn")}>${ok?x("Imeunganishwa","Connected"):x("Haijawekwa","Not set / Preview")}</span></div>`)}
@@ -1616,7 +1616,7 @@ function AdminApp(){
               <span className="sp-link-l"><${I} n="monitor_heart"/>${x("Afya ya App","App Health")}</span>
               <${I} n="chevron_right"/>
             </button>
-            <a className="sp-link" href="/viewer" target="_blank" rel="noopener noreferrer" onClick=${()=>setSidePanel(false)}>
+            <a className="sp-link" href="/" target="_blank" rel="noopener noreferrer" onClick=${()=>setSidePanel(false)}>
               <span className="sp-link-l"><${I} n="open_in_new"/>${x("Fungua App ya Watazamaji","Open Viewer App")}</span>
               <${I} n="chevron_right"/>
             </a>
